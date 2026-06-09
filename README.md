@@ -1,8 +1,8 @@
 # Scraping Keywords Relacion - Estado del Proyecto v1.0
 
-## 📊 Resumen Ejecutivo
+## 📊 Resumen
 
-El proyecto **Scraping Keywords Relacion** está **completamente funcional** y tiene como objetivo clasificar las búsquedas reales del e-commerce contra el catálogo de productos. Genera un reporte de matching que relaciona cada búsqueda con:
+El proyecto **Scraping Keywords Relacion** es **completamente funcional** y tiene como objetivo clasificar las consultas de la barra de busqueda de Desitec, Equipos de Seguridad México y Sistema Contra Incendio contra el catálogo de productos. Para asi detenrminar que consulta desde un rango muy especifico o ambiguo coincide con un producto de la tienda. Genera un reporte de matching que relaciona cada búsqueda con:
 - Un **producto específico** del catálogo (si hay coincidencia exacta o cercana)
 - Una **categoría de producto** (si la búsqueda es amplia)
 - O la marca como **sin coincidencia** (cuando ningún método alcanza el umbral)
@@ -13,7 +13,7 @@ El proyecto **Scraping Keywords Relacion** está **completamente funcional** y t
 
 ### 1️⃣ **Carga y Limpieza de Datos**
 - ✅ Carga catálogo de productos desde CSV exportado de WooCommerce
-- ✅ Carga reporte de búsquedas reales desde XLSX (mayo)
+- ✅ Carga el Informe de barra de busqueda desde XLSX (mayo)
 - ✅ Deduplicación y limpieza de registros vacíos en ambas fuentes
 
 ### 2️⃣ **Normalización de Texto**
@@ -174,7 +174,7 @@ Archivo generado: resultado_matching_busquedas_desitec.xlsx
 - **Python** — Runtime
 - **pandas** — Carga, limpieza y exportación de datos
 - **scikit-learn** — Vectorización TF-IDF y similitud coseno
-- **rapidfuzz / Levenshtein / difflib** — Fuzzy matching de modelos (fallback automático)
+- **rapidfuzz / Distancia de Levenshtein / difflib** — Fuzzy matching de modelos (fallback automático)
 - **openpyxl** — Escritura de XLSX multi-hoja
 - **re / unicodedata** — Normalización y extracción de modelos
 
