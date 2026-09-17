@@ -1,164 +1,151 @@
-# Scraping Keywords Relacion - Estado del Proyecto v1.0
+# Scraping Keywords Relacion
 
-## 📊 Resumen
+> Motor de clasificación de consultas de búsqueda y matching contra catálogo de productos utilizando TF-IDF, fuzzy matching y reglas de negocio en Python.
 
-El proyecto **Scraping Keywords Relacion** es **completamente funcional** y tiene como objetivo clasificar las consultas de la barra de busqueda de Desitec, Equipos de Seguridad México y Sistema Contra Incendio contra el catálogo de productos. Para asi detenrminar que consulta desde un rango muy especifico o ambiguo coincide con un producto de la tienda. Genera un reporte de matching que relaciona cada búsqueda con:
-- Un **producto específico** del catálogo (si hay coincidencia exacta o cercana)
-- Una **categoría de producto** (si la búsqueda es amplia)
-- O la marca como **sin coincidencia** (cuando ningún método alcanza el umbral)
-
----
-
-## ✅ Funcionalidades Implementadas
-
-### 1️⃣ **Carga y Limpieza de Datos**
-- ✅ Carga catálogo de productos desde CSV exportado de WooCommerce
-- ✅ Carga el Informe de barra de busqueda desde XLSX (mayo)
-- ✅ Deduplicación y limpieza de registros vacíos en ambas fuentes
-
-### 2️⃣ **Normalización de Texto**
-- ✅ Eliminación de acentos, símbolos especiales (`™`, `®`)
-- ✅ Reemplazos inteligentes (`_` → `-`, `/` → espacio)
-- ✅ Normalización de modelos de producto:
-  ```
-  "FMM-101"          → "fmm101"
-  "módulo FMM-101"   → "modulo fmm 101"
-  "FMM_101/notifier" → "fmm 101 notifier"
-  ```
-
-### 3️⃣ **Enriquecimiento de Productos**
-- ✅ Detección automática de marca (primera palabra del nombre)
-- ✅ Extracción de modelos con regex (patrones tipo `FSP-951`, `SIGA-WTM`, `2W-B`)
-- ✅ Clasificación de tipo de dispositivo (detector de humo, panel, módulo, sirena, etc.)
-- ✅ Inferencia de categoría por reglas de palabras clave
-- ✅ Construcción de texto enriquecido para vectorización TF-IDF
-
-### 4️⃣ **Pipeline de Matching (6 niveles)**
-El sistema aplica los métodos en orden de prioridad:
-
-| Prioridad | Método | Confianza |
-|-----------|--------|-----------|
-| 1 | Coincidencia exacta por modelo | Alta |
-| 2 | Coincidencia cercana por modelo (fuzzy ≥ 0.92) | Alta |
-| 3 | Marca + tipo de dispositivo (único producto) | Media |
-| 4 | Marca + tipo de dispositivo (varios candidatos) | Media |
-| 5 | TF-IDF contra productos (score ≥ 0.58) | Media |
-| 6 | Categoría por reglas directas | Media |
-| 7 | TF-IDF contra categorías (score ≥ 0.38) | Baja |
-| — | Sin coincidencia | Nula |
-
-### 5️⃣ **Expansión de Resultados por Categoría**
-- ✅ Búsquedas clasificadas como "categoría" o "categoría ambigua" se expanden en filas individuales por cada producto relacionado
-- ✅ Resolución de URL por producto relacionado
-
-### 6️⃣ **Exportación XLSX Multi-hoja**
-- ✅ Reporte completo en 5 hojas
+[![GitHub issues](https://img.shields.io/github/issues/saul-greyna/Scraping-Keywords-Relacion?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords-Relacion/issues)
+[![GitHub stars](https://img.shields.io/github/stars/saul-greyna/Scraping-Keywords-Relacion?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords-Relacion/stargazers)
+[![GitHub license](https://img.shields.io/github/license/saul-greyna/Scraping-Keywords-Relacion?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords-Relacion/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.x-3776ab?logo=python)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-f7931e?logo=scikit-learn)](https://scikit-learn.org/)
 
 ---
 
-## 📁 Estructura del Proyecto
+## Tabla de contenidos
+
+- [Acerca del proyecto](#acerca-del-proyecto)
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Pipeline de matching](#pipeline-de-matching)
+- [Requisitos previos](#requisitos-previos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Hojas del reporte](#hojas-del-reporte)
+- [Umbrales de clasificación](#umbrales-de-clasificación)
+- [Contribución](#contribución)
+- [Licencia](#licencia)
+
+---
+
+## Acerca del proyecto
+
+**Scraping Keywords Relacion** es un motor de clasificación que analiza las consultas de la barra de búsqueda de e-commerce (Desitec, Equipos de Seguridad México, Sistema Contra Incendio) y las compara contra un catálogo de productos de WooCommerce. Determina qué consulta coincide con un producto específico, una categoría, o no tiene coincidencia.
+
+> **Nota:** A diferencia de los otros proyectos de scraping, este NO rastrea la web. Es un análisis offline que utiliza técnicas de NLP y machine learning.
+
+---
+
+## Características
+
+- **Carga de datos** — CSV de WooCommerce + XLSX de búsquedas reales
+- **Normalización de texto** — Eliminación de acentos, símbolos especiales (`™`, `®`), reemplazos inteligentes
+- **Enriquecimiento de productos** — Detección automática de marca, extracción de modelos con regex, clasificación de tipo de dispositivo
+- **Pipeline de matching de 6 niveles** — De coincidencia exacta a TF-IDF por categorías
+- **Expansión por categoría** — Las búsquedas de categoría se expanden en filas individuales por cada producto relacionado
+- **Exportación multi-hoja** — 5 hojas en el reporte Excel de salida
+
+---
+
+## Tecnologías
+
+| Tecnología | Propósito |
+|------------|-----------|
+| Python | Runtime |
+| pandas | Carga, limpieza y manipulación de datos |
+| scikit-learn | Vectorización TF-IDF y similitud coseno |
+| rapidfuzz | Fuzzy matching de modelos (fallback: Levenshtein → difflib) |
+| openpyxl | Escritura de archivos XLSX multi-hoja |
+| re / unicodedata | Normalización de texto y extracción de modelos |
+
+---
+
+## Estructura del proyecto
 
 ```
 Scraping Keywords Relacion/
-├── app.py                                              ← Script principal
-├── BARRA DE BUSQUEDAS MAYO.xlsx                        ← Input: búsquedas reales
-├── wc-product-export-4-6-2026-1780596070744.csv        ← Input: catálogo WooCommerce
-├── resultado_matching_busquedas_desitec.xlsx           ← Output generado
-└── venv/                                               ← Entorno virtual Python
+├── README.md
+├── app.py                          # Script principal (~1200 líneas)
+├── BARRA DE BUSQUEDAS MAYO.xlsx    # Input: búsquedas reales (gitignored)
+├── wc-product-export-*.csv         # Input: catálogo WooCommerce (gitignored)
+├── resultado_matching_busquedas_desitec.xlsx  # Output generado (gitignored)
+└── venv/                           # Entorno virtual Python (gitignored)
 ```
 
 ---
 
-## 🔄 Flujo de Ejecución
+## Pipeline de matching
 
-```mermaid
-graph LR
-    A["CSV Productos\nWooCommerce"] -->|read_csv| B["Enriquecimiento\nMarca · Modelo · Tipo · Categoría"]
-    C["XLSX Búsquedas\nMayo"] -->|read_excel| D["Normalización\nbúsquedas"]
+El sistema aplica los métodos en orden de prioridad:
 
-    B --> E["TF-IDF\nProductos"]
-    B --> F["TF-IDF\nCategorías"]
+| Prioridad | Método | Confianza | Descripción |
+|-----------|--------|-----------|-------------|
+| 1 | Modelo exacto | Alta | Coincidencia exacta de modelo (ej: `FSP-951`) |
+| 2 | Modelo cercano | Alta | Fuzzy ratio ≥ 0.92 (ej: `FSP951` ≈ `FSP-951`) |
+| 3 | Marca + tipo (único) | Media | Marca y tipo de dispositivo, un solo producto |
+| 4 | Marca + tipo (múltiple) | Media | Marca y tipo, varios candidatos → "categoría ambigua" |
+| 5 | TF-IDF producto | Media | Similitud coseno ≥ 0.58 contra productos |
+| 6 | Reglas directas | Media | Categoría por palabras clave |
+| 7 | TF-IDF categoría | Baja | Similitud coseno ≥ 0.38 contra categorías |
+| — | Sin coincidencia | Nula | Ningún método alcanza el umbral |
 
-    D --> G["Pipeline\nde Matching\n6 niveles"]
-    E --> G
-    F --> G
+### Flujo
 
-    G --> H["Expansión por\nproductos relacionados"]
-    H --> I["resultado_matching_busquedas_desitec.xlsx"]
+```
+CSV Productos WooCommerce
+    │
+    ▼ read_csv
+Enriquecimiento (Marca · Modelo · Tipo · Categoría)
+    │
+    ├──► TF-IDF Productos
+    └──► TF-IDF Categorías
+
+XLSX Búsquedas Mayo
+    │
+    ▼ read_excel + Normalización
+Pipeline de Matching (6 niveles)
+    │
+    ▼
+Expansión por productos relacionados
+    │
+    ▼
+resultado_matching_busquedas_desitec.xlsx
 ```
 
 ---
 
-## 📋 Archivos Generados
+## Requisitos previos
 
-| Archivo | Descripción |
-|---------|-------------|
-| `resultado_matching_busquedas_desitec.xlsx` | Reporte completo de matching |
-
----
-
-## 📊 Hojas del Reporte de Salida
-
-### `Matching`
-Resultado expandido — una fila por cada combinación búsqueda + producto relacionado.
-
-| Columna | Descripción |
-|---------|-------------|
-| `busqueda_original` | Texto tal como lo escribió el usuario |
-| `tipo_resultado` | `producto específico` / `categoría` / `categoría ambigua` / `sin coincidencia` |
-| `producto_principal` | Nombre del producto exacto (si aplica) |
-| `productos_relacionados` | Producto individual expandido (si es categoría) |
-| `producto_relacionado` | Mismo valor que `productos_relacionados` |
-| `url_producto_principal` | URL del producto en WooCommerce |
-| `url_producto_relacionado` | URL del producto relacionado |
-| `categoria_sugerida` | Categoría asignada |
-| `detalles` | Descripción del método y score aplicado |
-| `score_modelo` | Score fuzzy de modelo (0–1) |
-| `score_producto` | Score TF-IDF contra productos (0–1) |
-| `score_categoria` | Score TF-IDF contra categorías (0–1) |
-| `nivel_confianza` | `alta` / `media` / `baja` / `nula` |
-| `metodo_matching` | Método usado (`modelo`, `marca + tipo`, `tf-idf producto`, etc.) |
-| `repeticiones` | Cantidad de veces buscada (del reporte original) |
-| `categoria_previa` | Categoría manual del reporte de búsquedas |
-| `existente_previo` | Columna de existencia del reporte original |
-
-### `Matching_original`
-Resultado sin expandir — una fila por búsqueda, con todos los productos relacionados en una sola celda.
-
-### `Resumen`
-Agrupación por `tipo_resultado` y `nivel_confianza` con totales.
-
-### `Productos_normalizados`
-Catálogo completo con columnas derivadas: marca, tipo, categoría, modelos detectados y texto enriquecido para TF-IDF.
-
-### `Categorias`
-Vista ordenada de productos por categoría inferida.
+- Python 3.x
+- pip
 
 ---
 
-## 🎯 Umbrales de Clasificación
-
-```python
-UMBRAL_PRODUCTO_ALTO    = 0.58   # TF-IDF mínimo para considerar producto específico
-UMBRAL_CATEGORIA        = 0.38   # TF-IDF mínimo para asignar categoría
-UMBRAL_MODELO_CERCANO   = 0.92   # Fuzzy ratio mínimo para modelo cercano
-TOP_RELACIONADOS        = 8      # Máximo de productos relacionados por categoría
-```
-
----
-
-## 🚀 Cómo Ejecutar
+## Instalación
 
 ```bash
-cd "C:\Users\Saul\Documents\Proyectos\Scraping Keywords Relacion"
+# Clonar el repositorio
+git clone https://github.com/saul-greyna/Scraping-Keywords-Relacion.git
+cd "Scraping Keywords Relacion"
+
+# Crear entorno virtual
+python -m venv venv
 
 # Activar entorno virtual
+# Windows:
 venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
 
-# Instalar dependencias (primera vez)
+# Instalar dependencias
 pip install pandas scikit-learn openpyxl rapidfuzz
+```
 
-# Ejecutar
+---
+
+## Uso
+
+```bash
+# Asegúrate de estar en el entorno virtual
 python app.py
 ```
 
@@ -169,23 +156,67 @@ Archivo generado: resultado_matching_busquedas_desitec.xlsx
 
 ---
 
-## 🔧 Tecnologías Utilizadas
+## Hojas del reporte
 
-- **Python** — Runtime
-- **pandas** — Carga, limpieza y exportación de datos
-- **scikit-learn** — Vectorización TF-IDF y similitud coseno
-- **rapidfuzz / Distancia de Levenshtein / difflib** — Fuzzy matching de modelos (fallback automático)
-- **openpyxl** — Escritura de XLSX multi-hoja
-- **re / unicodedata** — Normalización y extracción de modelos
+### `Matching`
+Resultado expandido — una fila por cada combinación búsqueda + producto relacionado.
+
+| Columna | Descripción |
+|---------|-------------|
+| `busqueda_original` | Texto tal como lo escribió el usuario |
+| `tipo_resultado` | `producto específico` / `categoría` / `sin coincidencia` |
+| `producto_principal` | Nombre del producto exacto (si aplica) |
+| `productos_relacionados` | Producto individual expandido |
+| `url_producto_principal` | URL del producto en WooCommerce |
+| `categoria_sugerida` | Categoría asignada |
+| `score_modelo` | Score fuzzy de modelo (0–1) |
+| `score_producto` | Score TF-IDF contra productos (0–1) |
+| `score_categoria` | Score TF-IDF contra categorías (0–1) |
+| `nivel_confianza` | `alta` / `media` / `baja` / `nula` |
+| `metodo_matching` | Método utilizado |
+| `repeticiones` | Cantidad de veces buscada |
+
+### `Matching_original`
+Resultado sin expandir — una fila por búsqueda con todos los productos relacionados en una celda.
+
+### `Resumen`
+Agrupación por `tipo_resultado` y `nivel_confianza` con totales.
+
+### `Productos_normalizados`
+Catálogo completo con columnas derivadas: marca, tipo, categoría, modelos detectados y texto enriquecido.
+
+### `Categorias`
+Vista ordenada de productos por categoría inferida.
 
 ---
 
-## 📝 Historial de Versiones
+## Umbrales de clasificación
 
-| Versión | Cambio Principal |
-|---------|------------------|
-| v1.0.0 | Pipeline completo de matching con 6 niveles, TF-IDF y fuzzy matching |
+```python
+UMBRAL_PRODUCTO_ALTO  = 0.58   # TF-IDF mínimo para producto específico
+UMBRAL_CATEGORIA      = 0.38   # TF-IDF mínimo para categoría
+UMBRAL_MODELO_CERCANO = 0.92   # Fuzzy ratio mínimo para modelo cercano
+TOP_RELACIONADOS      = 8      # Máximo de productos relacionados por categoría
+```
 
 ---
 
-**Estado:** ✅ **PRODUCCIÓN - COMPLETAMENTE FUNCIONAL**
+## Contribución
+
+Las contribuciones son bienvenidas. Para cambios grandes, por favor abre un issue primero.
+
+1. Haz fork del repositorio
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Haz commit de tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
+
+---
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Consulta `LICENSE` para más información.
+
+---
+
+**Desarrollado por [Saul Greyna](https://github.com/saul-greyna)**
