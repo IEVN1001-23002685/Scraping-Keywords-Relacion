@@ -1,0 +1,49 @@
+# Scraping Keywords Relacion
+#
+# Este archivo no existia. Las dependencias solo estaban en venv/, que esta
+# ignorado por git, asi que el proyecto no era reproducible: al rehacer el
+# entorno nadie sabia que versiones hacer falta. sklearn y pandas tienen
+# cambios incompatibles entre versiones mayores, asi que "instala lo ultimo"
+# no es una opcion valida aqui.
+#
+# Las versiones estan tomadas del entorno que se uso de verdad, no elegidas al
+# azar. Entorno de origen:
+#   Python 3.11.9 (Windows)
+#   pip 24.0
+#
+# Instalar con:
+#   python -m venv venv
+#   venv/Scripts/pip install -r requirements.txt
+
+# --- Dependencias directas ---
+# pandas: lectura de CSV/XLSX y todo el preprocesamiento.
+# scikit-learn: TfidfVectorizer y cosine_similarity, el nucleo del matching.
+# openpyxl: motor explicito de ExcelWriter, luego es dependencia dura.
+pandas==3.0.3
+scikit-learn==1.9.0
+openpyxl==3.1.5
+
+# Comparacion difusa de textos. app.py intenta Levenshtein y, si no esta,
+# cae a rapidfuzz, y si tampoco, a difflib de la libreria estandar.
+# rapidfuzz queda aqui por el camino de respaldo, con Levenshtein instalado
+# nunca se ejecuta.
+python-Levenshtein==0.27.3
+# python-Levenshtein es un alias que depende de Levenshtein, que es la
+# implementacion real. Hay que fijar las dos: si solo se fija el alias, pip
+# resolveria la implementacion a la ultima version disponible y el entorno
+# dejaria de ser reproducible.
+Levenshtein==0.27.3
+rapidfuzz==3.14.5
+
+# --- Transitivas ---
+# Fijadas tambien a proposito: en un pipeline numerico, cambiar la version de
+# numpy o scipy puede cambiar los resultados sin que nadie lo note.
+numpy==2.4.6
+scipy==1.17.1
+joblib==1.5.3
+threadpoolctl==3.6.0
+python-dateutil==2.9.0.post0
+six==1.17.0
+tzdata==2026.2
+et_xmlfile==2.0.0
+narwhals==2.22.1
